@@ -1,6 +1,7 @@
 const axios = require('axios');
 const { backendUrl } = require('./config');
 
+<<<<<<< HEAD
 /**
  * Sends a user message to the FastAPI backend and returns the bot response.
  * @param {string} userMessage - The message sent by the user.
@@ -15,4 +16,12 @@ module.exports = async function fetchResponse(userMessage, userId) {
     });
     console.log(`Received response from backend: ${res.data.response}`);
     return res.data.response;
+=======
+module.exports = async function fetchResponse(userMessage) {
+    // const res = await axios.post(`${backendUrl}/chat`, {
+    //     message: userMessage,
+    // });
+    // return res.data.response;
+    return `Echo: ${userMessage}`; // Temporary echo response for testing
+>>>>>>> 4058c00 (feat(bot): initialize discord bot with message handler)
 };
