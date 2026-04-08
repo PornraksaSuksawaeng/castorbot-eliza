@@ -14,6 +14,11 @@ client.once('clientReady', () => {
     console.log(`${client.user.username} is online !`);
 });
 
+/**
+ * Handles incoming messages.
+ * Ignores bots and messages outside the configured channel.
+ * Forwards user message to the backend and replies with the response.
+ */
 client.on('messageCreate', async (message) => {
     if (message.author.bot) return;
     if (message.channel.id !== channelId) return;
@@ -21,7 +26,7 @@ client.on('messageCreate', async (message) => {
     await message.channel.sendTyping();
 
     try {
-        const reply = await fetchResponse(message.content);
+        const reply = await fetchResponse(message.content, message.author.id);
         await message.reply(reply);
     } catch (err) {
         console.error(err);
