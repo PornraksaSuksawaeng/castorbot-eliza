@@ -87,5 +87,31 @@ def retrieve_faq(query: str, n_results: int =5):
 
     return faqs
 
-print(retrieve_products("Paroi de douche", n_results=2))
+## LLM FORMATING
+
+def build_rag_context(products: list, faqs: list):
+    """
+    Assembles the RAG context to be injected into the LLM's system prompt.
+    Directly uses the 'document' fields that were formatted during ingestion.
+    """
+
+    parts = []
+
+    if products:
+        parts.append("=== PRODUITS DU CATALOGUE CASTORAMA ===")
+        for p in products:
+            parts.append(p["document"])
+            parts.append("---")
+
+    if faqs:
+        parts.append("=== INFORMATIONS TECHNIQUES ===")
+        for f in faqs:
+            parts.append(f["document"])
+            parts.append("---")
+
+    return "\n".join(parts) if parts else ""
+
+
+# print(build_rag_context(retrieve_products("Douchette", n_results=10), retrieve_faq("Douchette", n_results=2)))
+# print(retrieve_products("Paroi de douche", n_results=2))
 # print(retrieve_faq("Quelle est la garantie sur les produits?", n_results=2))
