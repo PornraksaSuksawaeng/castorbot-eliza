@@ -43,7 +43,7 @@ def encode_query(query:str):
 
 ## MAIN FUNCTIONS
 
-def retrieve_products(query: str, n_results: int = 5):
+def retrieve_products(query: str, n_results: int = 5, min_similarity: float = 0.5):
     collection = get_collection("products")
 
     results = collection.query(
@@ -65,7 +65,7 @@ def retrieve_products(query: str, n_results: int = 5):
     
     return products
 
-def retrieve_faq(query: str, n_results: int =5):
+def retrieve_faq(query: str, n_results: int =2, min_similarity: float = 0.5):
     collection = get_collection("faq")
 
     results = collection.query(
