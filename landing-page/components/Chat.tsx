@@ -20,7 +20,7 @@ const INITIAL_MESSAGES: ChatMessage[] = [
   {
     id: "bot-welcome",
     role: "bot",
-    text: "Bonjour ! Je suis CastorBot, votre conseiller salle de bain. Recherchez-vous quelque chose en particulier ?",
+    text: "Bonjour ! Je suis CastorBot, ton conseiller salle de bain Castorama. Tu prépares quel type de projet ?",
   },
 ];
 
@@ -29,6 +29,8 @@ export default function Chat({ className = "" }: ChatProps) {
   const [inputValue, setInputValue] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [sessionUserId] = useState(() => `landing-page-${Date.now()}`);
+
+  const rootClassName = `w-full bg-primary-dark flex flex-col overflow-hidden ${className || "h-[560px]"}`.trim();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -90,7 +92,7 @@ export default function Chat({ className = "" }: ChatProps) {
   };
 
   return (
-    <div className={`w-full h-full bg-primary-dark flex flex-col overflow-hidden ${className}`.trim()}>
+    <div className={rootClassName}>
       <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/10 flex items-center gap-3">
         <Image
           src="/CastorBot-Icon.png"
@@ -167,7 +169,7 @@ export default function Chat({ className = "" }: ChatProps) {
         <form onSubmit={handleSubmit} className="flex gap-3 items-center bg-white/10 rounded-2xl px-4 py-3">
           <input
             type="text"
-            placeholder="Posez votre question..."
+            placeholder="Pose ta question..."
             value={inputValue}
             onChange={(event) => setInputValue(event.target.value)}
             className="flex-1 min-w-0 bg-transparent text-white placeholder:text-white/30 text-sm outline-none"
