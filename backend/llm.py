@@ -2,6 +2,7 @@ import httpx
 import os
 from dotenv import load_dotenv
 from rag import retrieve_products, retrieve_faq, build_rag_context
+from extractor import extract_product_info
 
 load_dotenv()
 
@@ -34,9 +35,12 @@ def build_system_prompt(rag_context: str):
 
 async def ask_llm(user_message):
     
+    extracted = await extract_product_info(user_message)
+    print("EXTRACTED:", extracted)
+
     # Step 1 : Build the system prompt with RAG context (if any)
-    products = retrieve_products(user_message)
-    faqs = retrieve_faq(user_message)
+    products = retrieve_products(user_message, 1)
+    faqs = retrieve_faq(user_message, 1)
     rag_context = build_rag_context(products, faqs)
 
     # Step 2 : Build the final system prompt to inject into the LLM
