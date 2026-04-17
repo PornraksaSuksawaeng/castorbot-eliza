@@ -26,6 +26,34 @@ Si la question est complexe → pose des questions
 Ton objectif : être rapide et efficace.
 """
 
+state = {
+    "product": {
+        "type": None,
+        "constraints": {}
+    }
+}
+
+def update_state(state, extracted):
+    if extracted["product_type"]:
+        state["product"]["type"] = extracted["product_type"]
+
+    for key, value in extracted["constraints"].items():
+        state["product"]["constraints"][key] = value
+
+    return state
+
+def build_query_from_state(state):
+    parts = []
+
+    product_type = state["product"]["type"]
+    if product_type:
+        parts.append(product_type)
+
+    for key, value in state["product"]["constraints"].items():
+        parts.append(str(value))
+
+    return " ".join(parts).strip()
+
 def build_system_prompt(rag_context: str):
     if rag_context:
         return SYSTEM_PROMPT + "\n\n" + "Voici des informations utiles pour répondre à la question :\n\n" + rag_context
@@ -34,12 +62,19 @@ def build_system_prompt(rag_context: str):
 
 
 async def ask_llm(user_message):
-    
-    extracted = await extract_product_info(user_message)
+    global state
+
+    extracted = await extract_product_info(user_message, state)
     print("EXTRACTED:", extracted)
 
+    state = update_state(state, extracted)
+    print("STATE:", state)
+
+    query = build_query_from_state(state)
+    print("QUERY FOR RAG:", query)
+
     # Step 1 : Build the system prompt with RAG context (if any)
-    products = retrieve_products(user_message, 1)
+    products = retrieve_products(query, 1)
     faqs = retrieve_faq(user_message, 1)
     rag_context = build_rag_context(products, faqs)
 
