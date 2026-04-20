@@ -34,11 +34,20 @@ state = {
 }
 
 def update_state(state, extracted):
-    if extracted["product_type"]:
-        state["product"]["type"] = extracted["product_type"]
+    current_type = state["product"]["type"]
+    new_type = extracted["product_type"]
+    new_contraints = extracted["constraints"]
 
-    for key, value in extracted["constraints"].items():
-        state["product"]["constraints"][key] = value
+    if new_type and new_type != current_type:
+        state["product"]["type"] = new_type
+        state["product"]["constraints"] = {}
+
+    elif new_type and current_type is None:
+        state["product"]["type"] = new_type
+
+    for key, value in new_contraints.items():
+        if value is not None:
+            state["product"]["constraints"][key] = value
 
     return state
 
@@ -54,9 +63,9 @@ def build_query_from_state(state):
 
     return " ".join(parts).strip()
 
-def build_system_prompt(rag_context: str):
+def build_system_prompt(rag_context: str, state: dict):
     if rag_context:
-        return SYSTEM_PROMPT + "\n\n" + "Voici des informations utiles pour répondre à la question :\n\n" + rag_context
+        return SYSTEM_PROMPT + "Contexte client actuel:" + build_query_from_state(state) + "\n\n" + "Voici des informations utiles pour répondre à la question :\n\n" + rag_context
     else:
         return SYSTEM_PROMPT+ "\n\n" + "Aucun produit spécifique trouvé dans le catalogue pour cette demande. Pose des questions pour mieux cerner le besoin du client."
 
@@ -79,7 +88,7 @@ async def ask_llm(user_message):
     rag_context = build_rag_context(products, faqs)
 
     # Step 2 : Build the final system prompt to inject into the LLM
-    final_system_prompt = build_system_prompt(rag_context)
+    final_system_prompt = build_system_prompt(rag_context, state)
     print(final_system_prompt)
     
     # Step 3 : Call the LLM
